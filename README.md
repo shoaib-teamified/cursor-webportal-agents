@@ -9,7 +9,6 @@ Use this repo to align how we run AI agents: harnesses, guardrails, review loops
 ```text
 docs/
   CURSOR-AGENT-PLAYBOOK.md   # How to use the setup day-to-day
-  TEAM-SESSION-PREP.md       # Facilitator pack for teaching the team
 skills/
   webportal-*/SKILL.md       # 18 specialist Cursor Agent Skills
 ```
@@ -19,7 +18,6 @@ skills/
 | Doc | Purpose |
 |-----|---------|
 | [docs/CURSOR-AGENT-PLAYBOOK.md](docs/CURSOR-AGENT-PLAYBOOK.md) | Inventory, four pillars, playbooks, decision tree |
-| [docs/TEAM-SESSION-PREP.md](docs/TEAM-SESSION-PREP.md) | Agenda, demos, handout for a team session |
 
 ## Install skills (Cursor)
 
