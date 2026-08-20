@@ -12,6 +12,8 @@ docs/
   TEAM-SESSION-PREP.md       # Facilitator pack for teaching the team
 skills/
   webportal-*/SKILL.md       # 18 specialist Cursor Agent Skills
+rules/
+  *.mdc                      # Shared user-level Cursor rules (globs for webportal src)
 ```
 
 ## Docs
@@ -40,7 +42,28 @@ done
 
 Restart Cursor or start a new agent chat after installing.
 
-**Note:** Project rules for payment/UI live in the `webportal` repo under `.cursor/rules/` — they are not duplicated here.
+## Install shared rules (Cursor)
+
+User-level rules live in `~/.cursor/rules/*.mdc`. These apply across projects when file globs match (webportal `src/`).
+
+```bash
+# From this repo root — symlink (updates when you pull)
+mkdir -p "$HOME/.cursor/rules"
+for f in rules/*.mdc; do
+  ln -sfn "$(pwd)/$f" "$HOME/.cursor/rules/$(basename "$f")"
+done
+
+# Or copy once
+# cp rules/*.mdc ~/.cursor/rules/
+```
+
+| Rule | Applies when |
+|------|----------------|
+| `api-integration.mdc` | `src/api/**`, hooks, feature `store.ts`, Redux |
+| `formik-baseform.mdc` | Form / FormData / Schema / BaseForm files |
+| `target-layout.mdc` | `src/views/**` |
+
+Payment/UI **project** rules still live in the `webportal` repo under `.cursor/rules/`. Do not replace those with this set.
 
 ## Skills included
 

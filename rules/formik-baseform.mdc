@@ -1,0 +1,62 @@
+---
+description: Forms — Formik + Yup + BaseForm metadata trio; no new form libraries
+globs: src/**/*Form*.tsx,src/**/*FormData*,src/**/*Schema*,src/**/schema.ts,src/components/BaseForm/**/*
+alwaysApply: false
+---
+
+# Forms — Formik, Yup, BaseForm
+
+Prefer the existing form stack. Do **not** add React Hook Form, Formik alternatives, or a new form engine.
+
+## Default pattern (metadata trio)
+
+| Piece | Role |
+|-------|------|
+| `*Form.tsx` | Formik wrapper, submit, wires `BaseForm` or fields |
+| `*FormData.tsx` / `FormData.tsx` | Field/section metadata for `BaseForm` |
+| `*Schema.ts` / `schema.ts` | Yup validation |
+
+Many FormData/schema modules live flat under `views/Home/utils/` or `views/Root/utils/` with domain prefixes (see `target-layout` rule), e.g. `paymentWhenSchema.ts`, `paymentHowMuchFormData.tsx`.
+
+## BaseForm
+
+- Import from `components` / `components/BaseForm`.
+- Pass `formSections: FormSection<T>[]` plus Formik props.
+- Field `name` must match Formik values **and** Yup paths.
+- Use `visible` / `disabled` / `showSection` for conditional UI; keep Yup in sync (don’t `required` hidden fields incorrectly).
+- Required copy: i18n (`errors.forms.isRequiredField` or existing keys) — not one-off English-only strings when neighbors use i18n.
+
+## Do / don’t
+
+| Do | Don’t |
+|----|-------|
+| Formik + Yup like neighboring screens | New form library |
+| Reuse `BaseForm` for multi-field / stepped flows | Reimplement stepper/footer from scratch |
+| Colocate or hoist FormData/schema per TARGET-LAYOUT | Create `views/.../Feature/utils/` for form helpers |
+| Match existing `FormField` / `FormSection` shapes | Invent parallel metadata types |
+| Direct Formik fields when BaseForm isn’t used nearby (e.g. small dialogs) | Force BaseForm where local pattern is plain Formik |
+
+## Minimal Formik shape
+
+```tsx
+<Formik
+  initialValues={...}
+  validationSchema={schema}
+  onSubmit={...}
+>
+  {(formik) => (
+    <BaseForm
+      {...formik}
+      formSections={formSections}
+      isMultiStep={...}
+      showFooter={...}
+    />
+  )}
+</Formik>
+```
+
+## Validation pitfalls
+
+- Conditional fields: if `visible` is false, avoid failing Yup `required` for that path (`.when` / conditional schema — match nearby payment/verify patterns).
+- Region-specific fields: gate with existing region helpers / form metadata, same as sibling forms.
+- Don’t put payment wizard amounts/methods into Redux — form values stay Formik/context per payment rules.

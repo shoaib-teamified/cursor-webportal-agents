@@ -66,6 +66,7 @@ These are not separate products. They stack:
 | GSD skills | `~/.cursor/skills/gsd-*/SKILL.md` |
 | Cursor-managed skills | `~/.cursor/skills-cursor/*/SKILL.md` |
 | Project rules | `webportal/.cursor/rules/*.mdc` |
+| Shared user rules (this repo) | `rules/*.mdc` → `~/.cursor/rules/` |
 | Payment AI guide | `docs/payment-flow/AI-SESSION-GUIDE.md` |
 | This playbook | `docs/ai-agents/CURSOR-AGENT-PLAYBOOK.md` |
 | GSD hooks (scripts) | `~/.cursor/hooks/gsd-*.js` |
@@ -191,9 +192,8 @@ Config: `~/.cursor/settings.json`.
 ### 2.9 What you do *not* have (yet)
 
 - Repo-root `AGENTS.md`
-- Global `~/.cursor/rules`
 - `.planning/` for GSD on webportal
-- Always-on rules for API/Redux/Formik outside payment
+- Always-on (non-glob) rules for API/Redux/Formik outside payment
 - Automatic “every PR gets review skill” orchestration (you choose skills manually)
 
 ---

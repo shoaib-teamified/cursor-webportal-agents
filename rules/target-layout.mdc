@@ -1,0 +1,69 @@
+---
+description: TARGET-LAYOUT — flat Home/Root utils, domain-prefixed names, no nested utils
+globs: src/views/**/*
+alwaysApply: false
+---
+
+# Folder layout — Home / Root utils
+
+Follow `docs/phase-2/TARGET-LAYOUT.md`. Do not reintroduce nested `utils/` under feature views or `Home/components`.
+
+## Where helpers live
+
+| Location | Holds |
+|----------|--------|
+| `src/views/Home/utils/` | Flat Home helpers only (files, no `utils/` subfolders) |
+| `src/views/Root/utils/` | Flat Root helpers (`root` + area + kind prefix) |
+| Feature folder | Screens, `store.ts`, feature-only components — **not** a new `utils/` dir |
+| `src/components/` | App-wide UI primitives |
+| `src/hooks/` | Cross-feature async workflows |
+
+## Naming (lower camelCase + domain prefix)
+
+| Pattern | Examples |
+|---------|----------|
+| `<area><Feature><Kind>.ts(x)` | `paymentWhenSchema.ts`, `payAbaHelpers.ts`, `searchProfileActions.tsx` |
+| `shared<Feature><Kind>.ts(x)` | `sharedTransactionDetailsHelpers.ts` (from former `Home/components/**/utils`) |
+| `root<Area><Kind>.ts(x)` | `rootBusinessSignupFormData.tsx` |
+
+`<Kind>`: `Schema`, `Helpers`, `FormData`, `Columns`, `Validations`, etc.
+
+```text
+❌ helpers.ts / utils.ts / formUtils.ts at utils root
+❌ src/views/Home/views/Payment/utils/*
+❌ src/views/Home/components/Foo/utils/*
+✅ from 'views/Home/utils/paymentWhenSchema'
+```
+
+## Imports
+
+```typescript
+// ✅
+import { ... } from 'views/Home/utils/paymentHelper'
+import { ... } from 'views/Root/utils/rootBusinessSignupSchema'
+
+// ❌ path segments with nested utils under views/components
+import { ... } from 'views/Home/views/Payment/utils/whenSchema'
+```
+
+## Feature folder shape (typical)
+
+```text
+src/views/Home/views/<Feature>/
+  index.tsx
+  store.ts
+  components/          # feature-only UI
+  *Form.tsx            # Formik screen (optional)
+```
+
+Hoist pure helpers / schemas / FormData metadata to `views/Home/utils/<prefixedName>` when shared or when they would otherwise create a nested `utils/` folder.
+
+## Verify (should be empty)
+
+```bash
+rg "views/Home/views/.*/utils" src
+rg "views/Home/components/.*/utils" src
+rg "views/Root/.*/utils" src
+```
+
+Do not start Phase 2.0.2 renames (`components` → `shared`) unless the ticket asks for it.

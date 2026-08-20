@@ -1,0 +1,67 @@
+---
+description: API integration — generated apiService, shared Api, errorHandler, useSnack; no React Query
+globs: src/api/**/*,src/hooks/**/*,src/views/**/store.ts,src/store/**/*
+alwaysApply: false
+---
+
+# API & data layer
+
+Integrate HTTP the way this repo already does. Do **not** add React Query, SWR, RTK Query, a second axios instance, or raw `fetch` for app APIs.
+
+## Source of truth
+
+| Piece | Path |
+|-------|------|
+| Generated client | `src/api/apiService/index.ts` (`XxxService`, DTOs) |
+| Shared axios | `src/api/index.ts` (`Api` + Bearer interceptor) |
+| Handwritten wrappers | `src/api/<domain>.ts` (e.g. `eCard.ts`) |
+| UI-shaped types | `src/api/types.ts` |
+| Errors | `src/api/errorHandler.ts` |
+| Snacks | `src/hooks/useSnack.tsx` |
+
+**Never hand-edit** `src/api/apiService/index.ts`. Regenerate:
+
+```bash
+npm run generate-api          # swagger from env
+npm run generate-api-local    # ./swagger.json
+```
+
+## Choose a path
+
+```text
+Endpoint in apiService?  → Use XxxService.method({ ... })
+Need new swagger ops?    → Regenerate, then use XxxService
+Not in swagger yet?      → Handwritten wrapper with Api from src/api/index.ts
+```
+
+## Do / don’t
+
+| Do | Don’t |
+|----|-------|
+| Import services/DTOs from `api/apiService` | Duplicate DTOs that already exist |
+| Map UI → DTO in store, hook, or `src/api/*` | Assemble large DTOs inline in JSX |
+| `useSnack().handleErrors` / `errorHandler` | Swallow errors, `alert()`, silent catch |
+| `setLoading(true)` → call → `finally` false | Leave loading stuck; invent query caches |
+| Add `errors.api.<code>` i18n for new codes | Hardcode English error strings only |
+| Keep pre-login SMS paths token-free (see `api/index.ts`) | Attach Bearer to those exceptions |
+
+## Call-site pattern (default)
+
+```tsx
+const { handleErrors } = useSnack()
+const [loading, setLoading] = useState(false)
+
+setLoading(true)
+XxxService.someMethod({ ...params })
+  .then((res) => { /* dispatch / setState */ })
+  .catch((e) => { handleErrors(e) })
+  .finally(() => setLoading(false))
+```
+
+Hooks: follow `useRequestToPay.ts` / `usePaymentExecution.ts` (return `{ actionFn, loading }`, not a query object).  
+Thunks: follow feature `store.ts` — map payload, call service, dispatch success.
+
+## Redux vs Context (API-related)
+
+- Feature **server/API** state → feature `store.ts` / existing slices.
+- Do **not** put payment wizard UI fields in Redux — see payment-flow rules + `docs/payment-flow/AI-SESSION-GUIDE.md`.
