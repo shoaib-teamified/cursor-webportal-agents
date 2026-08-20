@@ -6,8 +6,6 @@
 
 **Status:** Inventory + utilization plan. Action items (wiring GSD, more rules, etc.) are listed at the end for later — do not treat this doc as “already fully automated.”
 
-**Teaching the team?** Use [`TEAM-SESSION-PREP.md`](./TEAM-SESSION-PREP.md) (agenda, slides, demos, handout).
-
 ---
 
 ## Table of contents
